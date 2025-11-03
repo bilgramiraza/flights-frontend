@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
-import type { FlightEntry } from "./types/Flight";
-import { getAllFlights } from "./services/flightService";
+import type { FlightEntry, NewFlightEntry } from "./types/Flight";
+import { createDiaryEntry, getAllFlights } from "./services/flightService";
+import FlightsForm from "./components/FlightsForm";
 
 function App() {
   const [flights, setFlights] = useState<FlightEntry[]>([]);
@@ -11,6 +12,15 @@ function App() {
     })
   }, []);
 
+  const handleCreation = (newFlight: NewFlightEntry) => {
+    createDiaryEntry(newFlight)
+      .then(data => {
+        setFlights(flights.concat(data))
+      }).catch(error => {
+        console.error(error);
+      });
+  };
+
   const list = flights.map(item => <li key={item.id}>{item.date} {item.weather} {item.visibility}</li>);
   return (
     <div>
@@ -18,8 +28,9 @@ function App() {
       <ul>
         {list}
       </ul>
+      <FlightsForm handleCreation={handleCreation} />
     </div>
   );
 }
 
-export default App
+export default App;
