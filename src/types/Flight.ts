@@ -18,3 +18,4 @@ export interface FlightEntry {
   visibility: Visibility;
   comment?: string;
 }
+export type NewFlightEntry = Omit<FlightEntry, "id">;
