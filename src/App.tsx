@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import type { FlightEntry, NewFlightEntry } from "./types/Flight";
+import { isVisibility, isWeather, type FlightEntry } from "./types/Flight";
 import { createDiaryEntry, getAllFlights } from "./services/flightService";
 import FlightsForm from "./components/FlightsForm";
 
@@ -12,13 +12,21 @@ function App() {
     })
   }, []);
 
-  const handleCreation = (newFlight: NewFlightEntry) => {
-    createDiaryEntry(newFlight)
-      .then(data => {
-        setFlights(flights.concat(data))
-      }).catch(error => {
-        console.error(error);
-      });
+  const handleCreation = async (date: string, weather: string, visibility: string, comment: string): Promise<boolean> => {
+    try {
+      if (!isWeather(weather))
+        return false;
+      if (!isVisibility(visibility))
+        return false;
+
+      const newFlight = { date, weather, visibility, comment };
+      const response = await createDiaryEntry(newFlight)
+      setFlights(flights.concat(response))
+      return true;
+    } catch (error) {
+      console.error(error);
+      return false;
+    }
   };
 
   const list = flights.map(item => <li key={item.id}>{item.date} {item.weather} {item.visibility}</li>);
