@@ -19,3 +19,10 @@ export interface FlightEntry {
   comment?: string;
 }
 export type NewFlightEntry = Omit<FlightEntry, "id">;
+
+export function isWeather(value: string): value is Weather {
+  return ["sunny", "rainy", "cloudy", "windy", "stormy"].includes(value);
+}
+export function isVisibility(value: string): value is Visibility {
+  return ["great", "good", "ok", "poor"].includes(value);
+}
