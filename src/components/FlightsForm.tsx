@@ -1,8 +1,12 @@
-
 import { useState } from "react";
 
 interface FormProp {
-  handleCreation: Function;
+  handleCreation: (
+    date: string,
+    weather: string,
+    visibility: string,
+    comment: string
+  ) => Promise<boolean>;
 }
 
 function FlightsForm({ handleCreation }: FormProp) {
@@ -16,20 +20,23 @@ function FlightsForm({ handleCreation }: FormProp) {
   const handleVisibility = (event: React.ChangeEvent<HTMLInputElement>) => setVisibility(event.target.value);
   const handleComment = (event: React.ChangeEvent<HTMLInputElement>) => setComment(event.target.value);
 
-  const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (date === '' || weather === '' || visibility === '') return;
-    handleCreation({
+    const status = await handleCreation(
       date,
       weather,
       visibility,
       comment
-    });
-    setDate('');
-    setWeather('');
-    setVisibility('');
-    setComment('');
-
+    );
+    if (status) {
+      setDate('');
+      setWeather('');
+      setVisibility('');
+      setComment('');
+    } else {
+      console.error('Invalid');
+    }
   };
 
   return (
