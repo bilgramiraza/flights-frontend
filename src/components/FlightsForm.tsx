@@ -7,9 +7,10 @@ interface FormProp {
     visibility: string,
     comment: string
   ) => Promise<boolean>;
+  error: string | null;
 }
 
-function FlightsForm({ handleCreation }: FormProp) {
+function FlightsForm({ handleCreation, error }: FormProp) {
   const [date, setDate] = useState<string>('');
   const [weather, setWeather] = useState<string>('');
   const [visibility, setVisibility] = useState<string>('');
@@ -34,33 +35,35 @@ function FlightsForm({ handleCreation }: FormProp) {
       setWeather('');
       setVisibility('');
       setComment('');
-    } else {
-      console.error('Invalid');
     }
   };
 
   return (
-    <form onSubmit={handleSubmit}>
-      <label>
-        Date:
-        <input type="date" value={date} onChange={handleDate} required />
-      </label>
-      <label>
-        Weather:
-        <input type="text" value={weather} onChange={handleWeather} required />
-      </label>
-      <label>
-        Visibility:
-        <input type="text" value={visibility} onChange={handleVisibility} required />
-      </label>
-      <label>
-        Comment:
-        <input type="text" value={comment} onChange={handleComment} />
-      </label>
-      <button type="submit">
-        Submit
-      </button>
-    </form>
+    <div>
+      <h3>Diary Form</h3>
+      {error && <p>{error}</p>}
+      <form onSubmit={handleSubmit}>
+        <label>
+          Date:
+          <input type="date" value={date} onChange={handleDate} required />
+        </label>
+        <label>
+          Weather:
+          <input type="text" value={weather} onChange={handleWeather} required />
+        </label>
+        <label>
+          Visibility:
+          <input type="text" value={visibility} onChange={handleVisibility} required />
+        </label>
+        <label>
+          Comment:
+          <input type="text" value={comment} onChange={handleComment} />
+        </label>
+        <button type="submit">
+          Submit
+        </button>
+      </form>
+    </div>
   );
 }
 
