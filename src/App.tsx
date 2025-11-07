@@ -5,6 +5,7 @@ import FlightsForm from "./components/FlightsForm";
 
 function App() {
   const [flights, setFlights] = useState<FlightEntry[]>([]);
+  const [formError, setFormError] = useState<string | null>(null);
 
   useEffect(() => {
     getAllFlights().then(data => {
@@ -13,20 +14,26 @@ function App() {
   }, []);
 
   const handleCreation = async (date: string, weather: string, visibility: string, comment: string): Promise<boolean> => {
-    try {
-      if (!isWeather(weather))
-        return false;
-      if (!isVisibility(visibility))
-        return false;
-
-      const newFlight = { date, weather, visibility, comment };
-      const response = await createDiaryEntry(newFlight)
-      setFlights(flights.concat(response))
-      return true;
-    } catch (error) {
-      console.error(error);
+    if (!isWeather(weather)) {
+      setFormError("Invalid Weather");
       return false;
     }
+    if (!isVisibility(visibility)) {
+      setFormError("Invalid Visibility");
+      return false;
+    }
+
+    const newFlight = { date, weather, visibility, comment };
+    const result = await createDiaryEntry(newFlight);
+
+    if (!result.ok) {
+      console.error(result.error);
+      setFormError(result.error);
+      return false;
+    }
+    setFlights(prev => prev.concat(result.data));
+    setFormError(null);
+    return true;
   };
 
   const list = flights.map(item => <li key={item.id}>{item.date} {item.weather} {item.visibility}</li>);
@@ -36,7 +43,7 @@ function App() {
       <ul>
         {list}
       </ul>
-      <FlightsForm handleCreation={handleCreation} />
+      <FlightsForm handleCreation={handleCreation} error={formError} />
     </div>
   );
 }
