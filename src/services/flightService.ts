@@ -1,5 +1,6 @@
 import axios from "axios";
 import type { FlightEntry, NewFlightEntry } from "../types/Flight";
+import { err, ok, type Result } from "../types/Api";
 
 const baseUrl = "http://localhost:3000/api/diaries";
 
@@ -10,22 +11,17 @@ export const getAllFlights = async (): Promise<FlightEntry[]> => {
 
 export const createDiaryEntry = async (
   newFlight: NewFlightEntry,
-): Promise<[FlightEntry | null, string | null]> => {
+): Promise<Result<FlightEntry>> => {
   try {
     const response = await axios.post<FlightEntry>(baseUrl, newFlight);
-    return [response.data, null];
+    return ok(response.data);
   } catch (error: unknown) {
     if (axios.isAxiosError(error)) {
       console.log(error.message);
-      if (error.response) {
-        console.error(error.response.status, error.response.data);
-        return [null, error.response.data];
-      } else {
-        return [null, "Network Issue"];
-      }
-    } else {
-      console.error(error);
-      return [null, "Server Issue"];
+      return err(
+        error.response ? String(error.response.data) : "Network Issue",
+      );
     }
+    return err("Unexpected Error");
   }
 };
