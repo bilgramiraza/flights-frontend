@@ -1,4 +1,6 @@
 import { useState } from "react";
+import { Visibility, Weather } from "../types/Flight";
+import { getCurrentISODate } from "../services/utils";
 
 interface FormProp {
   handleCreation: (
@@ -11,15 +13,34 @@ interface FormProp {
 }
 
 function FlightsForm({ handleCreation, error }: FormProp) {
-  const [date, setDate] = useState<string>('');
-  const [weather, setWeather] = useState<string>('');
-  const [visibility, setVisibility] = useState<string>('');
+  const [date, setDate] = useState<string>(getCurrentISODate());
+  const [weather, setWeather] = useState<string>(Object.values(Weather)[0]);
+  const [visibility, setVisibility] = useState<string>(Object.values(Visibility)[0]);
   const [comment, setComment] = useState<string>('');
 
   const handleDate = (event: React.ChangeEvent<HTMLInputElement>) => setDate(event.target.value);
-  const handleWeather = (event: React.ChangeEvent<HTMLInputElement>) => setWeather(event.target.value);
+  const handleWeather = (event: React.ChangeEvent<HTMLSelectElement>) => setWeather(event.target.value);
   const handleVisibility = (event: React.ChangeEvent<HTMLInputElement>) => setVisibility(event.target.value);
   const handleComment = (event: React.ChangeEvent<HTMLInputElement>) => setComment(event.target.value);
+
+
+  // Have first element be default selected
+  const visibilityRadioElement = Object.values(Visibility).map((v, i) => {
+    return (
+      <label>
+        <input type="radio" name="visibility" value={v.toString()} onChange={handleVisibility} defaultChecked={!i} required />
+        {v.toString()}
+      </label>
+    );
+  });
+
+  const weatherSelectElement = Object.values(Weather).map((w) => {
+    return (
+      <option value={w.toString()} >
+        {w.toString()}
+      </option>
+    );
+  });
 
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -31,7 +52,7 @@ function FlightsForm({ handleCreation, error }: FormProp) {
       comment
     );
     if (status) {
-      setDate('');
+      setDate(getCurrentISODate());
       setWeather('');
       setVisibility('');
       setComment('');
@@ -43,22 +64,30 @@ function FlightsForm({ handleCreation, error }: FormProp) {
       <h3>Diary Form</h3>
       {error && <p>{error}</p>}
       <form onSubmit={handleSubmit}>
-        <label>
-          Date:
-          <input type="date" value={date} onChange={handleDate} required />
-        </label>
-        <label>
-          Weather:
-          <input type="text" value={weather} onChange={handleWeather} required />
-        </label>
-        <label>
+        <div>
+          <label>
+            Date:
+            <input type="date" value={date} onChange={handleDate} required />
+          </label>
+        </div>
+        <div>
+          <label>
+            Weather:
+            <select name="weather" onChange={handleWeather} value={weather} >
+              {...weatherSelectElement}
+            </select>
+          </label>
+        </div>
+        <div>
           Visibility:
-          <input type="text" value={visibility} onChange={handleVisibility} required />
-        </label>
-        <label>
-          Comment:
-          <input type="text" value={comment} onChange={handleComment} />
-        </label>
+          {...visibilityRadioElement}
+        </div>
+        <div>
+          <label>
+            Comment:
+            <input type="text" value={comment} onChange={handleComment} />
+          </label>
+        </div>
         <button type="submit">
           Submit
         </button>
