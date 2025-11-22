@@ -1,33 +1,40 @@
 import { useState } from "react";
-import { Visibility, Weather } from "../types/Flight";
+import { isVisibility, isWeather, Visibility, Weather } from "../types/Flight";
 import { getCurrentISODate } from "../services/utils";
 
 interface FormProp {
   handleCreation: (
     date: string,
-    weather: string,
-    visibility: string,
+    weather: Weather,
+    visibility: Visibility,
     comment: string
-  ) => Promise<boolean>;
-  error: string | null;
+  ) => Promise<null | string>;
 }
 
-function FlightsForm({ handleCreation, error }: FormProp) {
+function FlightsForm({ handleCreation }: FormProp) {
   const [date, setDate] = useState<string>(getCurrentISODate());
-  const [weather, setWeather] = useState<string>(Object.values(Weather)[0]);
-  const [visibility, setVisibility] = useState<string>(Object.values(Visibility)[0]);
+  const [weather, setWeather] = useState<Weather>(Object.values(Weather)[0]);
+  const [visibility, setVisibility] = useState<Visibility>(Object.values(Visibility)[0]);
   const [comment, setComment] = useState<string>('');
+  const [formError, setFormError] = useState<string | null>(null);
 
   const handleDate = (event: React.ChangeEvent<HTMLInputElement>) => setDate(event.target.value);
-  const handleWeather = (event: React.ChangeEvent<HTMLSelectElement>) => setWeather(event.target.value);
-  const handleVisibility = (event: React.ChangeEvent<HTMLInputElement>) => setVisibility(event.target.value);
+  const handleWeather = (event: React.ChangeEvent<HTMLSelectElement>) => {
+    const inputValue = event.target.value;
+    if (!isWeather(inputValue)) return;
+    setWeather(inputValue);
+  }
+  const handleVisibility = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const inputValue = event.target.value;
+    if (isVisibility(inputValue))
+      setVisibility(inputValue);
+  }
   const handleComment = (event: React.ChangeEvent<HTMLInputElement>) => setComment(event.target.value);
-
 
   // Have first element be default selected
   const visibilityRadioElement = Object.values(Visibility).map((v, i) => {
     return (
-      <label>
+      <label key={v.toString()}>
         <input type="radio" name="visibility" value={v.toString()} onChange={handleVisibility} defaultChecked={!i} required />
         {v.toString()}
       </label>
@@ -36,7 +43,7 @@ function FlightsForm({ handleCreation, error }: FormProp) {
 
   const weatherSelectElement = Object.values(Weather).map((w) => {
     return (
-      <option value={w.toString()} >
+      <option value={w.toString()} key={w.toString()}>
         {w.toString()}
       </option>
     );
@@ -44,25 +51,28 @@ function FlightsForm({ handleCreation, error }: FormProp) {
 
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (date === '' || weather === '' || visibility === '') return;
-    const status = await handleCreation(
+    if (date === '' || isWeather(weather) || isVisibility(visibility)) return;
+    const errorStatus = await handleCreation(
       date,
       weather,
       visibility,
       comment
     );
-    if (status) {
+    if (errorStatus) {
+      setFormError(errorStatus);
+    } else {
       setDate(getCurrentISODate());
-      setWeather('');
-      setVisibility('');
+      setWeather(Object.values(Weather)[0]);
+      setVisibility(Object.values(Visibility)[0]);
       setComment('');
+      setFormError(errorStatus);
     }
   };
 
   return (
     <div>
       <h3>Diary Form</h3>
-      {error && <p>{error}</p>}
+      {formError && <p>{formError}</p>}
       <form onSubmit={handleSubmit}>
         <div>
           <label>
@@ -74,13 +84,13 @@ function FlightsForm({ handleCreation, error }: FormProp) {
           <label>
             Weather:
             <select name="weather" onChange={handleWeather} value={weather} >
-              {...weatherSelectElement}
+              {weatherSelectElement}
             </select>
           </label>
         </div>
         <div>
           Visibility:
-          {...visibilityRadioElement}
+          {visibilityRadioElement}
         </div>
         <div>
           <label>
